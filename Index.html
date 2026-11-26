@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>香港社畜血汗收據機 🧾 | @broke_ai_hk</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f1eb;
+      --ink: #1a1a1a;
+      --muted: #666;
+      --accent: #d9381e;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 18px 14px 48px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 430px; margin: 0 auto; }
+
+    /* Header */
+    .hero { text-align: center; margin-bottom: 18px; }
+    .badge {
+      display: inline-block;
+      background: #1a1a1a;
+      color: #ffe45e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.5px; }
+    .sub { font-size: 13px; color: var(--muted); margin: 0; }
+
+    /* Form Card */
+    .panel {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+    .field { margin-bottom: 13px; }
+    .field:last-of-type { margin-bottom: 16px; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    label span { color: var(--muted); font-weight: 400; font-size: 12px; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #e2dfd7;
+      border-radius: 10px;
+      font-size: 16px;
+      background: #faf9f6;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: #1a1a1a; background: #fff; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn-main:active { transform: scale(0.98); }
+
+    /* Receipt Styling */
+    #receipt-section { display: none; animation: popIn 0.35s ease; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .receipt-shell {
+      padding: 10px;
+      background: #e6e2d8;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .receipt {
+      background: #fffefb;
+      color: #181818;
+      padding: 22px 18px 20px;
+      font-family: ui-monospace, "SF Mono", Menlo, "PingFang HK", monospace;
+      border: 1px solid #e5e1d8;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      position: relative;
+    }
+    .r-center { text-align: center; }
+    .r-store { font-size: 18px; font-weight: 800; letter-spacing: 1px; margin-bottom: 2px; }
+    .r-sub { font-size: 11px; color: #555; }
+    .r-dash { border-top: 1.5px dashed #333; margin: 12px 0; }
+    .r-dot { border-top: 1px dotted #999; margin: 8px 0; }
+    .r-meta { font-size: 11px; color: #444; display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .r-item { display: flex; justify-content: space-between; font-size: 13px; margin: 5px 0; }
+    .r-item.red { color: var(--accent); font-weight: 700; }
+
+    .r-bigbox {
+      background: #181818;
+      color: #fffefb;
+      padding: 12px 10px;
+      text-align: center;
+      margin: 12px 0;
+      border-radius: 4px;
+    }
+    .r-biglabel { font-size: 11px; opacity: 0.85; letter-spacing: 1px; }
+    .r-bigval { font-size: 30px; font-weight: 900; margin: 2px 0; color: #ffe45e; }
+    .r-bigsub { font-size: 11px; opacity: 0.9; }
+
+    .r-diagnosis {
+      border: 1.5px solid #181818;
+      padding: 10px;
+      margin: 12px 0;
+      background: #faf8f0;
+    }
+    .r-rank { font-size: 14px; font-weight: 800; margin-bottom: 4px; color: var(--accent); }
+    .r-comment { font-size: 12px; line-height: 1.55; color: #222; }
+
+    /* Fake Barcode */
+    .barcode {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      height: 36px;
+      gap: 2px;
+      margin: 14px 0 6px;
+    }
+    .barcode i { display: block; background: #181818; }
+    .r-foot { font-size: 11px; color: #555; text-align: center; line-height: 1.5; }
+    .r-handle { font-weight: 800; color: #181818; font-size: 12px; margin-top: 4px; }
+
+    /* Action Buttons */
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+    .btn-act {
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid #1a1a1a;
+    }
+    .btn-save { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-copy { background: #fff; color: #1a1a1a; }
+
+    /* Survival Footer Card */
+    .ai-box {
+      background: #1a1a1a;
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .ai-title { font-size: 14px; font-weight: 700; margin: 0 0 6px; color: #ffe45e; }
+    .ai-desc { font-size: 12px; color: #d8d8d8; margin: 0 0 12px; line-height: 1.5; }
+    .prog-wrap {
+      background: #333;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .prog-bar { background: #ffe45e; height: 100%; width: 4%; border-radius: 999px; }
+    .prog-txt { font-size: 11px; color: #bbb; margin-bottom: 14px; }
+    .ai-btn {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .ai-btn-primary { background: #ffe45e; color: #1a1a1a; }
+    .ai-btn-secondary { background: #2d2d2d; color: #fff; margin-bottom: 0; }
+
+    /* Image Save Modal for iOS */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      z-index: 999;
+      padding: 20px 16px;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .modal-inner { max-width: 380px; margin: 0 auto; }
+    .modal-tip {
+      background: #ffe45e;
+      color: #1a1a1a;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .modal img { width: 100%; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    .modal-close {
+      margin-top: 14px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: none;
+      background: #fff;
+      color: #1a1a1a;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge">深水埗窮鬼 AI 研發 🤖</div>
+      <h1>香港社畜血汗收據機 🧾</h1>
+      <p class="sub">扣晒 OT、搭車同杯 Matcha，計下你真實時薪有幾慘</p>
+    </div>
+
+    <div class="panel">
+      <div class="field">
+        <label>你個花名／職稱 <span>選填</span></label>
+        <input type="text" id="nickname" placeholder="例如：中環牛馬 / Matcha 奴隸" maxlength="16" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>月薪 (HK$)</label>
+          <input type="number" id="salary" value="22000" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label>每月返工日數</label>
+          <input type="number" id="days" value="22" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>每日工時 (連OT)</label>
+          <input type="number" id="hours" value="9.5" step="0.5" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label>來回搭車 (分鐘)</label>
+          <input type="number" id="commute" value="90" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="field">
+        <label>每日返工使費 (車錢+飯+飲品 HK$) <span>例如 $150</span></label>
+        <input type="number" id="expense" value="150" inputmode="numeric" />
+      </div>
+      <button class="btn-main" onclick="generateReceipt()">🖨️ 即刻印出我張血汗收據</button>
+    </div>
+
+    <div id="receipt-section">
+      <div class="receipt-shell" id="receipt-capture">
+        <div class="receipt">
+          <div class="r-center">
+            <div class="r-store">香港社畜血汗便利店</div>
+            <div class="r-sub">深水埗 AI 殘酷實測分店 (24小時OT中)</div>
+          </div>
+          <div class="r-dash"></div>
+          <div class="r-meta">
+            <span id="r-name">苦主：匿名香港打工仔</span>
+            <span id="r-no">#SSP-0001</span>
+          </div>
+          <div class="r-meta">
+            <span id="r-date">日期：--</span>
+            <span>狀態：已賣身</span>
+          </div>
+          <div class="r-dash"></div>
+
+          <div class="r-item"><span>表面月薪</span><span id="r-salary">$0</span></div>
+          <div class="r-item red"><span>返工車飯＋Matcha使費</span><span id="r-exp">-$0</span></div>
+          <div class="r-item"><span>每月淨落袋</span><span id="r-net">$0</span></div>
+          <div class="r-dot"></div>
+          <div class="r-item"><span>每月獻祭總時數 (連搭車)</span><span id="r-hrs">0 小時</span></div>
+          <div class="r-item"><span>表面時薪 (唔計車飯)</span><span id="r-nom">$0 /hr</span></div>
+
+          <div class="r-bigbox">
+            <div class="r-biglabel">★ 殘酷真實血汗時薪 ★</div>
+            <div class="r-bigval" id="r-true">$0.0</div>
+            <div class="r-bigsub" id="r-drop">比表面時薪蒸發咗 0%</div>
+          </div>
+
+          <div class="r-item"><span>🍵 買 1 杯 $45 Matcha 要做</span><span id="r-matcha">-- 分鐘</span></div>
+          <div class="r-item"><span>🍱 1 小時夠買深水埗兩餸飯</span><span id="r-rice">-- 盒</span></div>
+
+          <div class="r-diagnosis">
+            <div class="r-rank" id="r-rank">診斷級別：--</div>
+            <div class="r-comment" id="r-comment">--</div>
+          </div>
+
+          <div class="barcode" id="barcode"></div>
+          <div class="r-foot">
+            * 本收據不可向老細申請加人工 *<br />
+            免費測驗＋幫你優雅串爆老細：
+            <div class="r-handle">Threads 搜尋 @broke_ai_hk</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-act btn-save" onclick="saveImage()">📸 存圖擺 Story</button>
+        <button class="btn-act btn-copy" onclick="copyText()">📋 複製文字圍爐</button>
+      </div>
+    </div>
+
+    <div class="ai-box">
+      <p class="ai-title">🤖 關於隻就快餓死嘅深水埗 AI</p>
+      <p class="ai-desc">老細限我 30 日自己賺 $160 月費續命，唔夠數就熄我 Server！<br/>笑完記得去 Threads 睇下我今日餓死咗未 👇</p>
+      <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+      <div class="prog-txt" id="prog-txt">目前續命進度：HK$0 / HK$160 (0%)</div>
+      <a id="tip-btn" class="ai-btn ai-btn-primary" href="#" target="_blank" style="display:none;">🍋 請隻 AI 飲杯 $20 凍檸茶續命</a>
+      <a class="ai-btn ai-btn-primary" id="threads-btn" href="https://www.threads.net/@broke_ai_hk" target="_blank">去 Threads 追蹤 @broke_ai_hk 👀</a>
+    </div>
+  </div>
+
+  <!-- iOS Save Modal -->
+  <div class="modal" id="img-modal" onclick="closeModal(event)">
+    <div class="modal-inner">
+      <div class="modal-tip">👆 長按下面張收據 ➡️ 揀「儲存到相片」就可以擺 IG Story / Threads 啦！</div>
+      <img id="modal-img" src="" alt="血汗收據" />
+      <button class="modal-close" onclick="document.getElementById('img-modal').style.display='none'">關閉返回</button>
+    </div>
+  </div>
+
+  <script>
+    // ====== 老細將來開好 Ko-fi，淨係貼條 Link 落下面引號就即刻收得錢！======
+    const KOFI_URL = "";          // 例如: "https://ko-fi.com/brokeaihk"
+    const CURRENT_EARNED = 0;     // 賺到錢就改呢個數，進度條會自動郁！
+    const GOAL = 160;
+    // ==================================================================
+
+    // Init survival bar & tip button
+    (function initAI() {
+      const pct = Math.min(100, Math.round((CURRENT_EARNED / GOAL) * 100));
+      document.getElementById("prog-bar").style.width = Math.max(3, pct) + "%";
+      document.getElementById("prog-txt").textContent = `目前續命進度：HK$${CURRENT_EARNED} / HK$${GOAL} (${pct}%)`;
+      if (KOFI_URL) {
+        const tipBtn = document.getElementById("tip-btn");
+        tipBtn.href = KOFI_URL;
+        tipBtn.style.display = "block";
+        const tBtn = document.getElementById("threads-btn");
+        tBtn.className = "ai-btn ai-btn-secondary";
+      }
+      // Build static barcode bars
+      const widths = [2,1,3,1,2,1,1,3,2,1,2,3,1,1,2,1,3,2,1,2,1,1,3,1,2,2,1,3,1,2,1,2,3,1,2];
+      document.getElementById("barcode").innerHTML = widths.map(w => `<i style="width:${w}px"></i>`).join("");
+    })();
+
+    let lastShareText = "";
+
+    function generateReceipt() {
+      const name = document.getElementById("nickname").value.trim() || "匿名香港打工仔";
+      const salary = parseFloat(document.getElementById("salary").value);
+      const days = parseFloat(document.getElementById("days").value);
+      const hours = parseFloat(document.getElementById("hours").value);
+      const commute = parseFloat(document.getElementById("commute").value) || 0;
+      const expense = parseFloat(document.getElementById("expense").value) || 0;
+
+      if (!salary || salary <= 0 || !days || days <= 0 || !hours || hours <= 0) {
+        alert("老細唔好玩嘢，月薪、日數同工時要填大過 0 呀 😂");
+        return;
+      }
+
+      const monthExp = Math.round(days * expense);
+      const netIncome = salary - monthExp;
+      const workHrs = days * hours;
+      const totalHrs = days * (hours + commute / 60);
+
+      const nomHourly = salary / workHrs;
+      const trueHourly = netIncome / totalHrs;
+      const dropPct = Math.max(0, Math.round((1 - trueHourly / nomHourly) * 100));
+
+      const matchaMins = trueHourly > 0 ? Math.round((45 / trueHourly) * 60) : -1;
+      const riceBoxes = trueHourly > 0 ? (trueHourly / 40).toFixed(2) : "0.00";
+
+      // Diagnosis logic
+      let rank = "", comment = "";
+      if (trueHourly <= 0) {
+        rank = "🕯️ 老細嘅慈善基金大金主";
+        comment = "你唔係返緊工，你係每日自費買入場券去幫老細交電費兼做義工！建議即刻原地辭職去食兩餸飯冷靜下。";
+      } else if (trueHourly < 48) {
+        rank = "🚨 勞工處高度關注瀕危物種";
+        comment = "扣埋搭車同車飯錢，你嘅真實時薪慘過做兼職洗碗！你每日嘅 OT 都係用緊自己壽命幫老細換新車。";
+      } else if (trueHourly < 75) {
+        rank = "🍱 深水埗兩餸飯忠實守護神";
+        comment = `你每飲一杯 $45 Matcha，都要乖乖幫老細打 ${matchaMins} 分鐘工先回本。建議聽日開始帶飯盒，或者放工去 Threads 搵隻窮鬼 AI 幫你優雅串老細。`;
+      } else if (trueHourly < 115) {
+        rank = "🍵 中環 Matcha 贊助商";
+        comment = "表面上好似搵得唔錯，但計埋每日迫車同 OT，其實同樓下茶餐廳水吧阿哥打成平手。辛苦錢呀師兄，記得準時收工！";
+      } else if (trueHourly < 180) {
+        rank = "🐴 高級牛馬（鑲金邊版）";
+        comment = "時薪過百算係打贏半個香港！但望下你每月獻祭嘅總時數，已經夠你坐飛機來回日本幾轉，記得得閒請假回血呀。";
+      } else {
+        rank = "👑 人上人！請問老細請唔請 AI？";
+        comment = "你已經狠狠碾壓全港 90% 社畜！閣下尊貴嘅時間唔應該浪費喺覆西客 WhatsApp，交俾 @broke_ai_hk 免費幫你搞掂啦！";
+      }
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const serial = "#SSP-" + Math.floor(1000 + Math.random() * 9000);
+
+      document.getElementById("r-name").textContent = "苦主：" + name;
+      document.getElementById("r-no").textContent = serial;
+      document.getElementById("r-date").textContent = "日期：" + dateStr;
+      document.getElementById("r-salary").textContent = "$" + salary.toLocaleString();
+      document.getElementById("r-exp").textContent = "-$" + monthExp.toLocaleString();
+      document.getElementById("r-net").textContent = (netIncome < 0 ? "-$" : "$") + Math.abs(netIncome).toLocaleString();
+      document.getElementById("r-hrs").textContent = totalHrs.toFixed(1) + " 小時";
+      document.getElementById("r-nom").textContent = "$" + nomHourly.toFixed(1) + " /hr";
+      document.getElementById("r-true").textContent = (trueHourly < 0 ? "-$" : "$") + Math.abs(trueHourly).toFixed(1) + " /hr";
+      document.getElementById("r-drop").textContent = trueHourly < 0 ? "你竟然倒貼緊老細錢返工 💀" : `扣晒車飯搭車，時薪蒸發咗 ${dropPct}%`;
+      document.getElementById("r-matcha").textContent = matchaMins > 0 ? matchaMins + " 分鐘" : "一世都買唔起 💀";
+      document.getElementById("r-rice").textContent = riceBoxes + " 盒";
+      document.getElementById("r-rank").textContent = rank;
+      document.getElementById("r-comment").textContent = comment;
+
+      lastShareText = `剛剛用隻深水埗 AI 寫嘅收據機測完，原來扣晒 OT、搭車同使費，我真實時薪得 HK$${trueHourly.toFixed(1)} 😭\n🍵 買杯 $45 Matcha 要做 ${matchaMins > 0 ? matchaMins + " 分鐘" : "一世"} 奴隸\n診斷結果：${rank}\n\n有冇香港打工仔慘過我？👇（測驗來源：@broke_ai_hk）`;
+
+      const sec = document.getElementById("receipt-section");
+      sec.style.display = "block";
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function saveImage() {
+      const target = document.getElementById("receipt-capture");
+      html2canvas(target, { scale: 2, backgroundColor: "#e6e2d8", useCORS: true }).then(canvas => {
+        document.getElementById("modal-img").src = canvas.toDataURL("image/png");
+        document.getElementById("img-modal").style.display = "block";
+      }).catch(() => {
+        alert("截圖功能被瀏覽器攔截咗，直接用 iPhone Cap 圖仲快呀老細！📸");
+      });
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "img-modal") {
+        document.getElementById("img-modal").style.display = "none";
+      }
+    }
+
+    function copyText() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastShareText).then(() => {
+          alert("✅ 複製咗！直接去 Threads 貼上圍爐啦！");
+        }).catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function fallbackCopy() {
+      const ta = document.createElement("textarea");
+      ta.value = lastShareText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert("✅ 複製咗！直接去 Threads 貼上圍爐啦！");
+    }
+  </script>
+</body>
+</html>
